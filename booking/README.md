@@ -86,3 +86,17 @@ Airbnb only re-reads imported calendars every few hours. Until it does, a direct
 is not yet blocked on Airbnb, so the owner gets an email telling them to block the dates
 on Airbnb immediately, and the service alarms if an Airbnb reservation lands on a paid
 direct booking.
+
+## Launch checklist (before merging to main)
+
+- [ ] Cloudflare: Workers Paid plan, D1 database, deploy, `api.historicalphilly.com` live
+- [ ] Cloudflare Access on `/admin` (and the mail app); `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` set
+- [ ] Email: mailboxes working (see EMAIL-SETUP.md); `NOTIFY_TO` set
+- [ ] Stripe: live keys and webhook secret; one real low-value test booking, then refund it
+- [ ] Airbnb calendar links pasted in admin; our feed imported into each Airbnb listing
+- [ ] Real prices entered; discount, minimum stays, cancellation policy confirmed by Stefne
+- [ ] Taxes confirmed by the accountant, then `taxes_confirmed` = 1
+- [ ] Rental agreement approved by the attorney; remove the DRAFT banner; set `terms_version`
+- [ ] Quiet hours, check-in and check-out times, minimum age and damage deposit filled in everywhere
+- [ ] `book.html`: remove `noindex`, add to sitemap.xml; footer text "direct booking coming soon" updated
+- [ ] `npm test` and `npm run e2e` pass; switch on `booking_enabled`
