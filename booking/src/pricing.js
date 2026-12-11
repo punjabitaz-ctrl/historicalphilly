@@ -46,7 +46,10 @@ export function priceStay({ checkin, checkout, rate, overrides = new Map() }, se
   const airbnbEquivalent = listingSubtotal + pct(listingSubtotal, Number(settings.airbnb_guest_fee_pct));
   const discount = pct(airbnbEquivalent, Number(settings.direct_discount_pct));
   const subtotal = airbnbEquivalent - discount;
-  const taxes = JSON.parse(settings.taxes || "[]").map((t) => ({ name: t.name, pct: t.pct, cents: pct(subtotal, t.pct) }));
+  // Each tax can apply only to shorter stays, e.g. Philadelphia and Pennsylvania hotel taxes on stays under 30 nights.
+  const taxes = JSON.parse(settings.taxes || "[]")
+    .filter((t) => !t.under_nights || list.length < t.under_nights)
+    .map((t) => ({ name: t.name, pct: t.pct, cents: pct(subtotal, t.pct) }));
   const total = subtotal + taxes.reduce((s, t) => s + t.cents, 0);
   return {
     nights: list,

@@ -46,6 +46,12 @@ test("pricing: 10% below the Airbnb price, overrides, taxes on top", () => {
   assert.equal(p.subtotal_cents, 117990);            // minus 10%
   assert.deepEqual(p.taxes.map((t) => t.cents), [10029, 7079]);
   assert.equal(p.total_cents, 117990 + 10029 + 7079);
+  // Philadelphia 8.5% + Pennsylvania 6% apply to stays under 30 nights only
+  const S3 = { ...S, taxes: JSON.stringify([{ name: "Philadelphia Hotel Tax", pct: 8.5, under_nights: 30 }, { name: "Pennsylvania Hotel Occupancy Tax", pct: 6, under_nights: 30 }]) };
+  assert.equal(priceStay({ checkin: "2027-01-01", checkout: "2027-01-31", rate }, S3).taxes.length, 0);  // 30 nights
+  const p29 = priceStay({ checkin: "2027-01-01", checkout: "2027-01-30", rate }, S3);
+  assert.deepEqual(p29.taxes.map((t) => t.name), ["Philadelphia Hotel Tax", "Pennsylvania Hotel Occupancy Tax"]);
+  assert.equal(p29.taxes[0].cents, Math.round(p29.subtotal_cents * 0.085));
 });
 
 test("ical: parse Airbnb export (folded lines, all-day dates) and build our feed", () => {

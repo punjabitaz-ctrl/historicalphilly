@@ -3,6 +3,7 @@ import { addDays, daysBetween, isDate, nights, overlaps, todayPhiladelphia } fro
 import { dollars, priceStay, validateStay } from "./pricing.js";
 import { buildIcal, parseIcal } from "./ical.js";
 import { createCheckoutSession, verifyStripeSignature } from "./stripe.js";
+import { handleAdmin } from "./admin.js";
 
 const HOUSES = ["rodman", "hancock", "catherine"];
 const PAIRS_ALLOWED = [["hancock", "catherine"]]; // next door to each other
@@ -51,14 +52,23 @@ async function turnstileOk(env, token, req) {
   return (await r.json()).success === true;
 }
 
+// Cloudflare Email Sending (send_email binding, Workers Paid plan). Failures are logged, never thrown:
+// a booking must not fail because a notification could not be sent.
 async function sendEmail(env, { to, subject, text, replyTo }) {
-  if (!env.RESEND_API_KEY || !to) return false;
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: env.MAIL_FROM || "Historical Philly <stay@historicalphilly.com>", to: [].concat(to), subject, text, reply_to: replyTo }),
-  });
-  return r.ok;
+  if (!env.EMAIL || !to) return false;
+  try {
+    await env.EMAIL.send({
+      from: { email: env.MAIL_FROM_ADDRESS || "stay@historicalphilly.com", name: env.MAIL_FROM_NAME || "Historical Philly" },
+      to: [].concat(to),
+      subject,
+      text,
+      ...(replyTo ? { headers: { "Reply-To": replyTo } } : {}),
+    });
+    return true;
+  } catch (err) {
+    await log(env, "email_failed", subject, { code: err?.code || null, message: String(err?.message || err) }).catch(() => {});
+    return false;
+  }
 }
 
 const clean = (v, max = 500) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -91,7 +101,7 @@ async function quote(env, body, s) {
   if (houses.length > 1 && !PAIRS_ALLOWED.some((p) => p.length === houses.length && p.every((h) => houses.includes(h))))
     return { ok: false, errors: ["Only Hancock House and Catherine House can be booked together."] };
   const rows = await env.DB.prepare(`SELECT h.id, h.name, h.max_guests, r.weekday_cents, r.weekend_cents, r.cleaning_cents FROM houses h LEFT JOIN rates r ON r.house_id = h.id WHERE h.active = 1 AND h.id IN (${houses.map(() => "?").join(",")})`).bind(...houses).all();
-  const hs = rows.results;
+  const hs = rows.results.sort((a, b) => houses.indexOf(a.id) - houses.indexOf(b.id));
   if (hs.length !== houses.length) return { ok: false, errors: ["That house is not available to book online."] };
   if (hs.some((h) => h.weekday_cents == null)) return { ok: false, errors: ["Online prices are not set up yet. Please send us an enquiry."] };
   const maxGuests = hs.reduce((a, h) => a + h.max_guests, 0);
@@ -267,10 +277,20 @@ export default {
     try {
       const p = url.pathname;
       if (p === "/api/health") return json({ ok: true }, 200, c);
+      if (p === "/admin" || p.startsWith("/admin/")) return await handleAdmin(req, env, { syncAll, log });
       if (p === "/api/stripe/webhook" && req.method === "POST") return await stripeWebhook(env, req);
       const ical = /^\/ical\/([a-z]+)\.ics$/.exec(p);
       if (ical && req.method === "GET") return await icalFeed(env, ical[1], url.searchParams.get("token"));
       const s = await settings(env);
+      if (p === "/api/config" && req.method === "GET") {
+        const hs = (await env.DB.prepare("SELECT id, name, max_guests FROM houses WHERE active = 1 ORDER BY rowid").all()).results;
+        return json({
+          ok: true, houses: hs, pairs: PAIRS_ALLOWED, booking_enabled: s.booking_enabled === "1" && s.taxes_confirmed === "1",
+          min_nights_weekend: Number(s.min_nights_weekend), min_nights_weekday: Number(s.min_nights_weekday), max_nights_online: Number(s.max_nights_online),
+          direct_discount_pct: Number(s.direct_discount_pct), cancellation_policy: s.cancellation_policy || "", terms_version: s.terms_version,
+          taxes: JSON.parse(s.taxes || "[]"),
+        }, 200, { ...c, "Cache-Control": "max-age=300" });
+      }
       if (p === "/api/availability" && req.method === "GET") {
         const house = url.searchParams.get("house"), from = url.searchParams.get("from"), to = url.searchParams.get("to");
         if (!HOUSES.includes(house) || !isDate(from) || !isDate(to) || to <= from || daysBetween(from, to) > 400) return json({ ok: false, errors: ["Bad request"] }, 400, c);

@@ -15,7 +15,7 @@ const call = (path, { method = "GET", body, headers = {} } = {}) =>
   worker.fetch(new Request("https://api.historicalphilly.com" + path, { method, headers: { Origin: ORIGIN, "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.9", ...headers }, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) }), env);
 
 beforeEach(() => {
-  env = { DB: makeDB(), STRIPE_SECRET_KEY: "sk_test_x", STRIPE_WEBHOOK_SECRET: "whsec_x", RESEND_API_KEY: "re_x", NOTIFY_TO: "owner@example.com", SITE_URL: ORIGIN };
+  env = { DB: makeDB(), STRIPE_SECRET_KEY: "sk_test_x", STRIPE_WEBHOOK_SECRET: "whsec_x", EMAIL: { send: async (m) => { sent.push(m); return { messageId: "m1" }; } }, NOTIFY_TO: "owner@example.com", SITE_URL: ORIGIN };
   const db = env.DB.raw;
   db.exec(`INSERT INTO rates (house_id, weekday_cents, weekend_cents, cleaning_cents) VALUES ('rodman', 30000, 40000, 15000), ('hancock', 35000, 45000, 15000), ('catherine', 30000, 40000, 15000)`);
   db.exec(`UPDATE houses SET airbnb_ical_url = 'https://airbnb.example/' || id || '.ics', ical_export_token = 'tok-' || id`);
@@ -28,11 +28,12 @@ beforeEach(() => {
       return new Response(airbnbIcal[h] || "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n");
     }
     if (url.startsWith("https://api.stripe.com/")) { stripeCalls.push(new URLSearchParams(String(init.body))); return Response.json({ id: "cs_test_" + stripeCalls.length, url: "https://checkout.stripe.com/c/pay/cs_test" }); }
-    if (url.startsWith("https://api.resend.com/")) { sent.push(JSON.parse(init.body)); return Response.json({ id: "em_1" }); }
     throw new Error("unexpected fetch " + url);
   };
 });
 
+// Direct subtotal plus Philadelphia 8.5% and Pennsylvania 6% hotel taxes, each rounded to the cent.
+const withTax = (sub) => sub + Math.round(sub * 0.085) + Math.round(sub * 0.06);
 const guest = { name: "Pat Guest", email: "pat@example.com", phone: "+1 555 0100", accept_terms: true };
 
 function signed(event) {
@@ -47,7 +48,8 @@ test("quote: pair booking, CORS, savings", async () => {
   assert.equal(r.headers.get("Access-Control-Allow-Origin"), ORIGIN);
   const q = await r.json();
   assert.equal(q.items.length, 2);
-  assert.equal(q.total_cents, (45000 * 2 + 15000) * 0.9 + (40000 * 2 + 15000) * 0.9);
+  assert.equal(q.total_cents, withTax((45000 * 2 + 15000) * 0.9) + withTax((40000 * 2 + 15000) * 0.9));
+  assert.equal(q.items.find((i) => i.house === "catherine").total_cents, 97898); // $855.00 + $72.68 + $51.30
   const bad = await (await call("/api/quote", { method: "POST", body: { houses: ["rodman", "catherine"], checkin: fri, checkout: sun, guests: 4 } })).json();
   assert.match(bad.errors[0], /Only Hancock House and Catherine House/);
   const tooMany = await (await call("/api/quote", { method: "POST", body: { houses: ["hancock", "catherine"], checkin: fri, checkout: sun, guests: 19 } })).json();
@@ -70,7 +72,7 @@ test("hold -> Stripe checkout -> webhook confirms, emails, and feeds Airbnb", as
   assert.equal(r.status, 200);
   const h = await r.json();
   assert.equal(h.checkout_url, "https://checkout.stripe.com/c/pay/cs_test");
-  assert.equal(stripeCalls[0].get("line_items[0][price_data][unit_amount]"), String((40000 * 2 + 15000) * 0.9));
+  assert.equal(stripeCalls[0].get("line_items[0][price_data][unit_amount]"), String(withTax((40000 * 2 + 15000) * 0.9)));
   assert.equal(stripeCalls[0].get("metadata[group_id]"), h.ref);
   // the held dates are blocked for everyone else
   const second = await call("/api/hold", { method: "POST", body: { house: "rodman", checkin: fri, checkout: sun, guests: 2, ...guest, email: "other@example.com" } });
@@ -107,7 +109,8 @@ test("enquiry is stored, the owner is emailed, bots and floods are stopped", asy
   assert.equal(r.status, 200);
   const lead = env.DB.raw.prepare("SELECT name, guests, houses, consent_marketing, status FROM leads").get();
   assert.deepEqual({ ...lead }, { name: "Sam", guests: 12, houses: "hancock,catherine", consent_marketing: 1, status: "new" });
-  assert.equal(sent[0].reply_to, "sam@example.com");
+  assert.equal(sent[0].headers["Reply-To"], "sam@example.com");
+  assert.equal(sent[0].from.email, "stay@historicalphilly.com");
   await call("/api/inquiry", { method: "POST", body: { name: "Bot", email: "b@example.com", _honey: "x" } });
   assert.equal(env.DB.raw.prepare("SELECT count(*) AS n FROM leads").get().n, 1);
   let last;
@@ -124,4 +127,22 @@ test("an Airbnb reservation that lands on a paid direct booking raises an alarm"
   await worker.scheduled({}, env, { waitUntil: (p) => waits.push(p) });
   await Promise.all(waits);
   assert.match(sent[0].subject, /URGENT: possible double booking at Catherine House/);
+});
+
+test("a failed email is logged and never breaks the booking", async () => {
+  env.EMAIL = { send: async () => { const e = new Error("no"); e.code = "E_SENDER_NOT_VERIFIED"; throw e; } };
+  const h = await (await call("/api/hold", { method: "POST", body: { house: "hancock", checkin: fri, checkout: sun, guests: 4, ...guest } })).json();
+  const r = await call("/api/stripe/webhook", signed({ type: "checkout.session.completed", data: { object: { metadata: { group_id: h.ref }, payment_status: "paid" } } }));
+  assert.equal(r.status, 200);
+  assert.equal(env.DB.raw.prepare("SELECT status FROM bookings WHERE group_id = ?").get(h.ref).status, "confirmed");
+  assert.ok(env.DB.raw.prepare("SELECT count(*) AS n FROM event_log WHERE kind = 'email_failed'").get().n >= 1);
+});
+
+test("config tells the booking page the rules, taxes and whether booking is open", async () => {
+  const c = await (await call("/api/config")).json();
+  assert.equal(c.booking_enabled, true);
+  assert.deepEqual(c.houses.map((h) => [h.id, h.max_guests]), [["rodman", 8], ["hancock", 10], ["catherine", 8]]);
+  assert.equal(c.min_nights_weekend, 2);
+  assert.deepEqual(c.taxes.map((t) => t.pct), [8.5, 6]);
+  assert.match(c.cancellation_policy, /30 days/);
 });

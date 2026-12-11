@@ -2,6 +2,7 @@
 #   npx wrangler secret put STRIPE_SECRET_KEY   (and the others listed in README.md)
 name = "historicalphilly-booking"
 main = "src/index.js"
+workers_dev = false   # only reachable at api.historicalphilly.com
 compatibility_date = "2026-11-01"
 
 routes = [{ pattern = "api.historicalphilly.com", custom_domain = true }]
@@ -9,7 +10,12 @@ routes = [{ pattern = "api.historicalphilly.com", custom_domain = true }]
 [vars]
 SITE_URL = "https://historicalphilly.com"
 ALLOWED_ORIGINS = "https://historicalphilly.com,https://www.historicalphilly.com"
-MAIL_FROM = "Historical Philly <stay@historicalphilly.com>"
+MAIL_FROM_ADDRESS = "stay@historicalphilly.com"
+MAIL_FROM_NAME = "Historical Philly"
+# Admin sign-in through Cloudflare Access (Zero Trust). Fill in after creating the Access application.
+ACCESS_TEAM_DOMAIN = ""   # e.g. historicalphilly.cloudflareaccess.com
+ACCESS_AUD = ""           # the application's "Application Audience (AUD) Tag"
+ADMIN_EMAILS = "stefne@historicalphilly.com,hello@historicalphilly.com"
 
 [[d1_databases]]
 binding = "DB"
@@ -18,3 +24,8 @@ database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
 
 [triggers]
 crons = ["*/15 * * * *"]   # refresh Airbnb calendars, release unpaid holds
+
+# Cloudflare Email Sending (Workers Paid plan). Enable first:
+#   npx wrangler email sending enable historicalphilly.com
+[[send_email]]
+name = "EMAIL"
