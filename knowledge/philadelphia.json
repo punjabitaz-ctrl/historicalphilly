@@ -1,0 +1,243 @@
+{
+  "checked": "2026-12-11",
+  "sources": {
+    "nps_hours": {
+      "title": "Independence National Historical Park: Operating Hours & Seasons",
+      "url": "https://www.nps.gov/inde/planyourvisit/hours.htm"
+    },
+    "nps_tix": {
+      "title": "Independence National Historical Park: Independence Hall Tickets",
+      "url": "https://www.nps.gov/inde/planyourvisit/independencehalltickets.htm"
+    },
+    "nps_bell": {
+      "title": "Independence National Historical Park: Visiting the Liberty Bell Center",
+      "url": "https://www.nps.gov/inde/planyourvisit/libertybellcenter.htm"
+    },
+    "septa_fares": {
+      "title": "SEPTA: Fare Information",
+      "url": "https://www.septa.org/fares/"
+    },
+    "septa_air": {
+      "title": "SEPTA: Airport Line schedules",
+      "url": "https://www.septa.org/schedules/AIR"
+    },
+    "indego": {
+      "title": "Indego: Buy a Pass",
+      "url": "https://www.rideindego.com/buy-a-pass/"
+    },
+    "ppa": {
+      "title": "Philadelphia Parking Authority",
+      "url": "https://philapark.org/"
+    },
+    "rtm": {
+      "title": "Reading Terminal Market",
+      "url": "https://readingterminalmarket.org/"
+    },
+    "im": {
+      "title": "South 9th Street Italian Market",
+      "url": "https://www.italianmarketphilly.org/"
+    },
+    "311": {
+      "title": "City of Philadelphia: Philly311",
+      "url": "https://www.phila.gov/departments/philly311/"
+    },
+    "mummers": {
+      "title": "Visit Philadelphia: 2027 Mummers Parade",
+      "url": "https://www.visitphilly.com/things-to-do/events/the-mummers-parade/"
+    },
+    "flower": {
+      "title": "Visit Philadelphia: 2027 PHS Philadelphia Flower Show",
+      "url": "https://www.visitphilly.com/things-to-do/events/philadelphia-international-flower-show/"
+    },
+    "seasons": {
+      "title": "Visit Philadelphia: Top Events & Festivals, season by season",
+      "url": "https://www.visitphilly.com/articles/philadelphia/top-events-and-festivals-in-philadelphia/"
+    },
+    "osm": {
+      "title": "OpenStreetMap (walking distances on our map)",
+      "url": "https://www.openstreetmap.org/"
+    }
+  },
+  "sections": [
+    {
+      "id": "history",
+      "title": "Independence Hall and the Liberty Bell",
+      "items": [
+        {
+          "title": "Independence Hall",
+          "text": "Open 9 AM to 10:30 AM as an open house with no tickets needed. From 10:40 AM to 4:40 PM it is seen on guided tours every 20 minutes, and those tours need a timed ticket. Beginning December 26, 2026, the hall is open house from 9 AM to 5 PM with no tickets needed. The security entrance is on the south side of the hall, reached from 5th Street between Chestnut and Walnut.",
+          "sources": [
+            "nps_hours"
+          ]
+        },
+        {
+          "title": "Independence Hall tickets",
+          "text": "When tickets are required, reserve them on Recreation.gov or by calling 1-877-444-6777, up to 30 days ahead. Tickets are free, with a $1.00 fee per ticket, and all reservations are final. Extra next-day tickets are released at 5 PM the day before. Arrive 30 minutes before your tour to go through security.",
+          "sources": [
+            "nps_tix"
+          ]
+        },
+        {
+          "title": "Liberty Bell Center",
+          "text": "At 526 Market Street, open daily 9 AM to 5 PM. Admission is free and no tickets are needed: entry is first come, first served after security screening. There are no restrooms inside; the nearest are at the Independence Visitor Center at 6th and Market Streets. Bottles with screw-on lids are allowed through security, but open food and drink are not.",
+          "sources": [
+            "nps_bell"
+          ]
+        },
+        {
+          "title": "Independence Visitor Center",
+          "text": "At 6th and Market Streets, open daily 9 AM to 6 PM. The National Park Service desk closes at 5 PM.",
+          "sources": [
+            "nps_hours"
+          ]
+        },
+        {
+          "title": "Benjamin Franklin Museum",
+          "text": "In Franklin Court, open daily 9 AM to 5 PM.",
+          "sources": [
+            "nps_hours"
+          ]
+        },
+        {
+          "title": "How far from the houses",
+          "text": "About 0.5 miles on foot from Rodman House, and about 1.1 miles from Hancock House and Catherine House.",
+          "sources": [
+            "osm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "getting-around",
+      "title": "Getting around",
+      "items": [
+        {
+          "title": "SEPTA buses and Metro",
+          "text": "A ride costs $2.90. Tap a contactless credit card, debit card or phone at the fare reader, or use a SEPTA Key card. Up to 5 people traveling together can pay with one card. Paying by card gets you up to two free transfers within 2 hours; cash and Quick Trip tickets don't. Children under 12 ride free with a paying adult.",
+          "sources": [
+            "septa_fares"
+          ]
+        },
+        {
+          "title": "SEPTA passes",
+          "text": "A One Day Convenience Pass is $7.50 and a Three Day Convenience Pass is $19.00, for buses and Metro.",
+          "sources": [
+            "septa_fares"
+          ]
+        },
+        {
+          "title": "From the airport by train",
+          "text": "SEPTA's Airport Line regional rail connects Philadelphia International Airport with Center City. Regional Rail is priced separately from buses and Metro, so check SEPTA's Airport Line page for live times and fares before you travel.",
+          "sources": [
+            "septa_air",
+            "septa_fares"
+          ]
+        },
+        {
+          "title": "Indego bike share",
+          "text": "A single ride is $4.50 for 30 minutes on a classic bike. A Guest Pass is $15 for 24 hours of unlimited 60-minute rides. Electric bikes and longer rides cost extra per minute.",
+          "sources": [
+            "indego"
+          ]
+        },
+        {
+          "title": "Parking",
+          "text": "Hancock House includes free parking for compact and mid-size cars. Catherine House offers a residential street permit for a fee, which is not guaranteed. The Philadelphia Parking Authority runs public garages, including the AutoPark at Independence Mall beneath the Independence Visitor Center.",
+          "sources": [
+            "ppa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "markets",
+      "title": "Markets and food halls",
+      "items": [
+        {
+          "title": "Reading Terminal Market",
+          "text": "Philadelphia's famous indoor market in Center City, open daily 8 AM to 6 PM.",
+          "sources": [
+            "rtm"
+          ]
+        },
+        {
+          "title": "South 9th Street Italian Market",
+          "text": "The nation's oldest outdoor market, with butchers, cheese shops, bakeries, coffee, produce, seafood and restaurants along South 9th Street. It is about 0.8 miles on foot from Hancock House and Catherine House.",
+          "sources": [
+            "im",
+            "osm"
+          ]
+        },
+        {
+          "title": "Restaurants near the houses",
+          "text": "See each house page for the Michelin and James Beard-recognized restaurants within walking distance, and our map for groceries, pharmacies and coffee.",
+          "sources": []
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "title": "Upcoming events in 2027",
+      "items": [
+        {
+          "title": "Mummers Parade · Friday, January 1, 2027",
+          "text": "Starts at 9 AM at City Hall and heads south on Broad Street to Washington Avenue, ending around 7 PM. Free to watch along the route; bleacher seats near City Hall are $28. The ticketed Fancy Brigade Finale shows are at 11:30 AM and 5 PM at the Pennsylvania Convention Center. Take transit: roads near the route are busy all day.",
+          "sources": [
+            "mummers"
+          ]
+        },
+        {
+          "title": "Dilworth Park ice rink · through February 21, 2027",
+          "text": "The outdoor Rothman Orthopaedics Ice Rink at Dilworth Park, next to City Hall. Tickets are required.",
+          "sources": [
+            "seasons"
+          ]
+        },
+        {
+          "title": "PHS Philadelphia Flower Show · March 13 to 21, 2027",
+          "text": "At the Pennsylvania Convention Center. This year's theme is ICONIC. Weekday tickets start at $45 for adults, $25 for students aged 18 to 24 and $20 for children aged 5 to 17.",
+          "sources": [
+            "flower"
+          ]
+        },
+        {
+          "title": "NCAA Women's Basketball Sweet 16 and Elite Eight · March 26 to 29, 2027",
+          "text": "At Xfinity Mobile Arena in South Philadelphia, about 9 to 11 minutes by car from the houses. Expect high demand for places to stay that weekend.",
+          "sources": [
+            "seasons"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "title": "Useful numbers",
+      "items": [
+        {
+          "title": "Emergencies",
+          "text": "Call 911 for police, fire or medical emergencies.",
+          "sources": []
+        },
+        {
+          "title": "Philly311",
+          "text": "The City of Philadelphia's line for non-emergency services and information. Call 311 within Philadelphia, or (215) 686-8686 from outside the city, 8 AM to 8 PM, Monday to Friday. Interpreters are available in over 200 languages, and the free Philly311 app works around the clock.",
+          "sources": [
+            "311"
+          ]
+        },
+        {
+          "title": "Independence National Historical Park",
+          "text": "Park information: 215-965-2305.",
+          "sources": [
+            "nps_tix"
+          ]
+        },
+        {
+          "title": "Your hosts",
+          "text": "Questions about your stay? Use the enquiry form and we will be in touch.",
+          "sources": []
+        }
+      ]
+    }
+  ]
+}

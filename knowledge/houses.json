@@ -1,0 +1,104 @@
+{
+  "checked": "2026-12-11",
+  "note": "Public facts only. Never store door codes, exact addresses or guest data in this repository.",
+  "houses": [
+    {
+      "name": "Rodman House",
+      "page": "https://historicalphilly.com/rodman-house.html",
+      "airbnb": "https://www.airbnb.com/h/historicalphilly",
+      "neighborhood": "Society Hill",
+      "sleeps": 8,
+      "bedrooms": "3 queen",
+      "baths": 2.5,
+      "registration": "895577",
+      "rating": {
+        "value": 4.96,
+        "reviews": 240,
+        "source": "Airbnb",
+        "checked": "2026-12-11"
+      },
+      "rules": [
+        "No pets",
+        "No smoking",
+        "No parties or events",
+        "Self check-in with smart lock",
+        "Bags can be dropped off before or after check-in time"
+      ],
+      "notes": [
+        "Central air and heat",
+        "Rooftop deck and fenced backyard",
+        "Soaking tub in primary bath",
+        "Washer and dryer",
+        "Pack 'n play, high chair, air mattress and extra linens on request for a fee",
+        "Some city noise and sound between floors; earplugs and fans provided"
+      ]
+    },
+    {
+      "name": "Hancock House",
+      "page": "https://historicalphilly.com/hancock-house.html",
+      "airbnb": "https://www.airbnb.com/h/cobblestonephilly",
+      "neighborhood": "Queen Village",
+      "sleeps": 10,
+      "bedrooms": "3 queen",
+      "baths": 2.5,
+      "registration": "0993244",
+      "rating": {
+        "value": 5.0,
+        "reviews": 19,
+        "source": "Airbnb",
+        "checked": "2026-12-11"
+      },
+      "rules": [
+        "No pets",
+        "No smoking",
+        "No parties or events",
+        "Quiet hours 10 PM to 8 AM",
+        "Bags can be dropped off before or after check-in time"
+      ],
+      "notes": [
+        "Free parking for compact and mid-size cars; guests should describe their vehicle before booking",
+        "Finished basement workspace",
+        "Washer and dryer",
+        "High chair, child gate and pack 'n play available to rent",
+        "Not childproofed",
+        "Exterior cameras always on; none inside"
+      ]
+    },
+    {
+      "name": "Catherine House",
+      "page": "https://historicalphilly.com/catherine-house.html",
+      "airbnb": "https://www.airbnb.com/h/historicqueenvillage",
+      "neighborhood": "Queen Village",
+      "sleeps": 8,
+      "bedrooms": "3 queen, one per floor",
+      "baths": 2.5,
+      "registration": "0979578",
+      "rating": {
+        "value": 4.98,
+        "reviews": 44,
+        "source": "Airbnb",
+        "checked": "2026-12-11"
+      },
+      "rules": [
+        "No pets",
+        "No smoking",
+        "No parties or events",
+        "Quiet hours 10 PM to 7 AM",
+        "Self check-in with keypad"
+      ],
+      "notes": [
+        "Mini-split heat and AC in every room",
+        "Stackable washer and dryer in basement",
+        "Basement dehumidifier makes steady white noise",
+        "Residential street parking permit for a fee, not guaranteed; garages nearby",
+        "Exterior cameras always on; none inside"
+      ]
+    }
+  ],
+  "unconfirmed": [
+    "Check-in and check-out times",
+    "Parking options for Rodman House",
+    "Cancellation policy for direct bookings",
+    "Combined guest limit when Hancock and Catherine are booked together (website says 18, Airbnb listings say 16)"
+  ]
+}
