@@ -104,7 +104,7 @@
     $('checkin').value = st.checkin; $('checkout').value = st.checkout; $('guests').value = st.guests;
     $('checkin').min = TODAY; $('checkout').min = st.checkin ? add(st.checkin, 1) : add(TODAY, 1);
     houseSel.value = st.houses.join(',');
-    var max = st.houses.length > 1 ? 18 : st.houses[0] === 'hancock' ? 10 : 8;
+    var max = st.houses.length > 1 ? 16 : st.houses[0] === 'hancock' ? 10 : 8;
     $('guests').max = max;
     $('f-house').value = houseSel.options[houseSel.selectedIndex] ? houseSel.options[houseSel.selectedIndex].text : '';
     $('f-checkin').value = st.checkin; $('f-checkout').value = st.checkout; $('f-guests').value = st.guests;

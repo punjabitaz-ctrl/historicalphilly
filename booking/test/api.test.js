@@ -44,7 +44,7 @@ function signed(event) {
 }
 
 test("quote: pair booking, CORS, savings", async () => {
-  const r = await call("/api/quote", { method: "POST", body: { houses: ["hancock", "catherine"], checkin: fri, checkout: sun, guests: 18 } });
+  const r = await call("/api/quote", { method: "POST", body: { houses: ["hancock", "catherine"], checkin: fri, checkout: sun, guests: 16 } });
   assert.equal(r.status, 200);
   assert.equal(r.headers.get("Access-Control-Allow-Origin"), ORIGIN);
   const q = await r.json();
@@ -53,8 +53,8 @@ test("quote: pair booking, CORS, savings", async () => {
   assert.equal(q.items.find((i) => i.house === "catherine").total_cents, 97898); // $855.00 + $72.68 + $51.30
   const bad = await (await call("/api/quote", { method: "POST", body: { houses: ["rodman", "catherine"], checkin: fri, checkout: sun, guests: 4 } })).json();
   assert.match(bad.errors[0], /Only Hancock House and Catherine House/);
-  const tooMany = await (await call("/api/quote", { method: "POST", body: { houses: ["hancock", "catherine"], checkin: fri, checkout: sun, guests: 19 } })).json();
-  assert.match(tooMany.errors[0], /up to 18/);
+  const tooMany = await (await call("/api/quote", { method: "POST", body: { houses: ["hancock", "catherine"], checkin: fri, checkout: sun, guests: 17 } })).json();
+  assert.match(tooMany.errors[0], /up to 16/);
 });
 
 test("Airbnb reservations block dates, fetched fresh at hold time", async () => {

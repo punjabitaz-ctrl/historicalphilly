@@ -21,6 +21,7 @@
         "No pets",
         "No smoking",
         "No parties or events",
+        "Quiet hours 10 PM to 8 AM",
         "Self check-in with smart lock",
         "Bags can be dropped off before or after check-in time"
       ],
@@ -85,7 +86,7 @@
         "No pets",
         "No smoking",
         "No parties or events",
-        "Quiet hours 10 PM to 7 AM",
+        "Quiet hours 10 PM to 8 AM",
         "Self check-in with keypad"
       ],
       "notes": [
@@ -108,7 +109,7 @@
       "Hancock House",
       "Catherine House"
     ],
-    "sleeps": 18,
+    "sleeps": 16,
     "note": "Next door to each other; confirmed by the owner. Depends on both being available."
   }
 }

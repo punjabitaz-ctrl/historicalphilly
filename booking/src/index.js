@@ -6,6 +6,7 @@ import { createCheckoutSession, verifyStripeSignature } from "./stripe.js";
 import { handleAdmin } from "./admin.js";
 
 const HOUSES = ["rodman", "hancock", "catherine"];
+const PAIR_MAX_GUESTS = 16;
 const PAIRS_ALLOWED = [["hancock", "catherine"]]; // next door to each other
 
 // ---------- helpers ----------
@@ -104,7 +105,8 @@ async function quote(env, body, s) {
   const hs = rows.results.sort((a, b) => houses.indexOf(a.id) - houses.indexOf(b.id));
   if (hs.length !== houses.length) return { ok: false, errors: ["That house is not available to book online."] };
   if (hs.some((h) => h.weekday_cents == null)) return { ok: false, errors: ["Online prices are not set up yet. Please send us an enquiry."] };
-  const maxGuests = hs.reduce((a, h) => a + h.max_guests, 0);
+  // Hancock + Catherine together take up to 16 guests (owner's limit), not the sum of the two houses.
+  const maxGuests = hs.length > 1 ? Math.min(PAIR_MAX_GUESTS, hs.reduce((a, h) => a + h.max_guests, 0)) : hs[0].max_guests;
   const errors = validateStay({ checkin, checkout, guests, maxGuests, today: todayPhiladelphia() }, s);
   if (errors.length) return { ok: false, errors };
   const items = [];
@@ -300,7 +302,7 @@ export default {
       if (p === "/api/config" && req.method === "GET") {
         const hs = (await env.DB.prepare("SELECT id, name, max_guests FROM houses WHERE active = 1 ORDER BY rowid").all()).results;
         return json({
-          ok: true, houses: hs, pairs: PAIRS_ALLOWED, booking_enabled: s.booking_enabled === "1" && s.taxes_confirmed === "1",
+          ok: true, houses: hs, pairs: PAIRS_ALLOWED, pair_max_guests: PAIR_MAX_GUESTS, booking_enabled: s.booking_enabled === "1" && s.taxes_confirmed === "1",
           min_nights_weekend: Number(s.min_nights_weekend), min_nights_weekday: Number(s.min_nights_weekday), max_nights_online: Number(s.max_nights_online),
           direct_discount_pct: Number(s.direct_discount_pct), cancellation_policy: s.cancellation_policy || "", terms_version: s.terms_version,
           taxes: JSON.parse(s.taxes || "[]"),
