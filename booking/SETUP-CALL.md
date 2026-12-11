@@ -130,7 +130,8 @@ from time to time: if a label below doesn't match, use the dashboard's search bo
 | Airbnb calendar links | Treat as secret | The admin page, Houses tab |
 
 ## What I do once I have the above
-1. Fill in `wrangler.toml` (account, database, Access settings, admin emails), create the tables, deploy.
+1. Fill in `wrangler.toml` (account, database, Access settings), create the tables, deploy.
+   The admin email list is saved as a Cloudflare secret, not in this public repository.
 2. Turn on Email Sending, set where alerts go (stefne@stefne.com for now) and the IP salt.
 3. Check `api.historicalphilly.com/api/health`, the admin sign-in, and a test enquiry email.
 4. After the Stripe secrets are in: a test booking, the webhook, both confirmation emails and a refund.

@@ -15,7 +15,8 @@ MAIL_FROM_NAME = "Historical Philly"
 # Admin sign-in through Cloudflare Access (Zero Trust). Fill in after creating the Access application.
 ACCESS_TEAM_DOMAIN = ""   # e.g. historicalphilly.cloudflareaccess.com
 ACCESS_AUD = ""           # the application's "Application Audience (AUD) Tag"
-ADMIN_EMAILS = "stefne@historicalphilly.com,hello@historicalphilly.com"
+# ADMIN_EMAILS is set as a secret (npx wrangler secret put ADMIN_EMAILS), so the addresses
+# stay out of this public repository. Comma-separated; must match the Access policy.
 
 [[d1_databases]]
 binding = "DB"

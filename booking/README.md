@@ -46,6 +46,7 @@ The website stays on GitHub Pages; this service answers at `api.historicalphilly
    npx wrangler secret put NOTIFY_TO              # where booking and enquiry alerts go
    npx wrangler secret put IP_SALT                # any long random string
    npx wrangler secret put TURNSTILE_SECRET       # optional: Cloudflare Turnstile spam check
+   npx wrangler secret put ADMIN_EMAILS           # who may open /admin, comma-separated (same as the Access policy)
    npx wrangler deploy
    ```
 3. Stripe: add a webhook to `https://api.historicalphilly.com/api/stripe/webhook` for
