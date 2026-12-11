@@ -1,6 +1,7 @@
 # Cloudflare and Stripe setup: steps for the call
 
-Allow about 90 minutes. Do Cloudflare first, then Stripe. Menu names in both dashboards change
+Allow about 2 hours. Do Cloudflare first, then Stripe, then move the website to Cloudflare Pages
+and make the GitHub repository private (Part 3). Menu names in both dashboards change
 from time to time: if a label below doesn't match, use the dashboard's search box with the same words.
 
 **Never paste a key, token or secret into chat or email.** The table at the end says where each one goes.
@@ -116,6 +117,52 @@ from time to time: if a label below doesn't match, use the dashboard's search bo
   depending on which Airbnb fee setting the listings use. Worth checking in the Airbnb host settings.
 
 ---
+
+## Part 3: Move the website to Cloudflare Pages, then make the repository private (about 25 minutes)
+
+Why: on GitHub's free plan a private repository can't run GitHub Pages. Cloudflare Pages can publish
+from a private repository for free. Do the steps in this order and the site stays up throughout.
+Best done at a quiet time of day: the switch in step 4 can take a few minutes to settle.
+
+### 1. Create the Pages project
+- Cloudflare > Workers & Pages > **Create** > Pages > **Connect to Git** > GitHub.
+- When GitHub asks, install the Cloudflare app for **Only select repositories** > `historicalphilly`.
+- Project name: `historicalphilly`. Production branch: `main`.
+- Build settings: Framework preset **None**, Build command `sh build.sh`, Build output directory `public`.
+  (The build copies the website into `public` and leaves out the booking service code.)
+- **Save and Deploy**, then wait for it to finish (about a minute).
+
+### 2. Check the copy before switching
+- Open `https://historicalphilly.pages.dev` and click through: home, all three houses, the map on
+  Explore and on Medical stays, FAQ, the booking page. Send a test enquiry from the home page.
+- `https://historicalphilly.pages.dev/booking/README.md` should say **not found** (the code isn't published).
+
+### 3. Keep preview links private
+- Pages project > Settings > General > **Access policy** (or "Enable access policy" for preview deployments):
+  turn it on. Preview links for branches then need the same email sign-in as the admin page.
+
+### 4. Point the domain at Cloudflare Pages
+- Pages project > **Custom domains** > Set up a custom domain > `historicalphilly.com`.
+  Cloudflare offers to replace the existing GitHub Pages DNS records: **accept**.
+- Add a second custom domain: `www.historicalphilly.com`, and accept again.
+- Wait until both show **Active** (usually a few minutes; the certificate is issued automatically).
+- Rules > **Redirect Rules** > create from the template "Redirect from WWW to root"
+  (https://www.historicalphilly.com/* to https://historicalphilly.com/${1}, status 301).
+- Check `https://historicalphilly.com` and `https://www.historicalphilly.com` both open the site.
+
+### 5. Turn off GitHub Pages, then make the repository private
+- GitHub > `historicalphilly` repository > Settings > **Pages**: remove the custom domain and **Unpublish site**
+  (or set Source to "None").
+- Settings > General > Danger Zone > **Change repository visibility** > **Private**.
+- Make a tiny test change later on: Cloudflare should still build and publish it from the private repository.
+
+### 6. After the move
+- Google Search Console and Bing keep working: Google is verified by DNS and Bing by
+  `BingSiteAuth.xml`, which the build still publishes.
+- From now on, every branch gets a private preview link, so changes can be checked before they go live.
+- Undo, if anything goes wrong in step 4: delete the two custom domains in the Pages project and
+  re-add the GitHub Pages DNS records (A: 185.199.108.153, .109.153, .110.153, .111.153;
+  www CNAME: punjabitaz-ctrl.github.io). Keep this until the move is done.
 
 ## Where secrets go (never in chat)
 

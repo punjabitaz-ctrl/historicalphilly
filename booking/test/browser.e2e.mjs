@@ -13,6 +13,9 @@ const { makeDB } = await import("./d1.js");
 const { addDays, todayPhiladelphia, weekday } = await import("../src/dates.js");
 const SITE = path.resolve(new URL("../..", import.meta.url).pathname);
 const SHOTS = process.env.SHOTS;
+// Apply the production security headers (from _headers) to every page, so a policy that blocks
+// something the booking page needs fails this test.
+const HEADERS = Object.fromEntries((await readFile(path.join(SITE, "_headers"), "utf8")).split("\n/*\n")[1].split("\n\n")[0].split("\n").filter((l) => /^\s+\S+:/.test(l)).map((l) => { const i = l.indexOf(":"); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp" };
 
 function makeEnv({ enabled }) {
@@ -27,12 +30,13 @@ async function open(browser, { env, apiDown = false, url, viewport }) {
   const page = await ctx.newPage();
   const log = { errors: [], formsubmit: [], stripe: [], api: [] };
   page.on("pageerror", (e) => log.errors.push(e.message));
+  page.on("console", (m) => { if (/Content Security Policy/i.test(m.text())) log.errors.push("CSP: " + m.text()); });
   await page.route("**/*", async (route) => {
     const r = route.request(), u = new URL(r.url());
     if (u.host === "historicalphilly.com") {
       const file = path.join(SITE, u.pathname === "/" ? "index.html" : u.pathname);
       if (!file.startsWith(SITE)) return route.fulfill({ status: 404 });
-      try { return route.fulfill({ status: 200, contentType: TYPES[path.extname(file)] || "application/octet-stream", body: await readFile(file) }); } catch { return route.fulfill({ status: 404, body: "nf" }); }
+      try { return route.fulfill({ status: 200, contentType: TYPES[path.extname(file)] || "application/octet-stream", headers: path.extname(file) === ".html" ? HEADERS : {}, body: await readFile(file) }); } catch { return route.fulfill({ status: 404, body: "nf" }); }
     }
     if (u.host === "api.historicalphilly.com") {
       if (apiDown) return route.abort("namenotresolved");

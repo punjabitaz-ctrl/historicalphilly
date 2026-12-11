@@ -1,0 +1,23 @@
+# Security and caching headers for Cloudflare Pages.
+# If a page needs a new outside service (script, font, map tiles, form), add its host to the
+# Content-Security-Policy below, or the browser will block it. The script hash is the
+# Plausible starter snippet in every page's <head>; if that snippet changes, update the hash.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://plausible.io https://unpkg.com 'sha256-S46PoNSIlqlHWn5jWqs3zz9yXx6Zq5efyOQb01rgaLs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://plausible.io https://api.historicalphilly.com; form-action 'self' https://formsubmit.co https://checkout.stripe.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests
+
+/images/*
+  Cache-Control: public, max-age=2592000
+
+/*.css
+  Cache-Control: public, max-age=86400
+
+/*.js
+  Cache-Control: public, max-age=86400
+
+/knowledge/*
+  Access-Control-Allow-Origin: *
