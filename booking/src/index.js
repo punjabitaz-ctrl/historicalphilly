@@ -199,6 +199,21 @@ async function createHold(env, req, body, s) {
   return json({ ok: true, ref: groupId, checkout_url: session.url, hold_expires_at: expires });
 }
 
+// Guest came back from Stripe without paying: close their checkout session and free the dates,
+// so they can try again at once instead of being blocked by their own hold.
+async function releaseHold(env, ref) {
+  if (!/^[0-9a-f-]{36}$/.test(String(ref || ""))) return json({ ok: false }, 400);
+  const row = await env.DB.prepare("SELECT stripe_session_id FROM bookings WHERE group_id = ? AND status = 'hold' LIMIT 1").bind(ref).first();
+  if (!row) return json({ ok: true });
+  if (row.stripe_session_id) {
+    const r = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(row.stripe_session_id)}/expire`, { method: "POST", headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}` } });
+    if (!r.ok) return json({ ok: false }, 409); // already paid or already closed: leave it to the webhook
+  }
+  await env.DB.prepare("UPDATE bookings SET status = 'expired', updated_at = ? WHERE group_id = ? AND status = 'hold'").bind(nowIso(), ref).run();
+  await log(env, "released", ref, {});
+  return json({ ok: true });
+}
+
 async function stripeWebhook(env, req) {
   const payload = await req.text();
   if (!(await verifyStripeSignature(payload, req.headers.get("Stripe-Signature"), env.STRIPE_WEBHOOK_SECRET))) return new Response("bad signature", { status: 400 });
@@ -300,6 +315,7 @@ export default {
         const body = await req.json().catch(() => ({}));
         if (p === "/api/quote") { const q = await quote(env, body, s); return json(q, q.ok ? 200 : 422, c); }
         if (p === "/api/hold") { const r = await createHold(env, req, body, s); return new Response(r.body, { status: r.status, headers: { ...Object.fromEntries(r.headers), ...c } }); }
+        if (p === "/api/release") { const r = await releaseHold(env, body.ref); return new Response(r.body, { status: r.status, headers: { ...Object.fromEntries(r.headers), ...c } }); }
         if (p === "/api/inquiry") { const r = await inquiry(env, req, body); return new Response(r.body, { status: r.status, headers: { ...Object.fromEntries(r.headers), ...c } }); }
       }
       return json({ ok: false, errors: ["Not found"] }, 404, c);

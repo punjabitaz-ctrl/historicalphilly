@@ -10,6 +10,7 @@ The website stays on GitHub Pages; this service answers at `api.historicalphilly
 | `GET /api/availability?house=&from=&to=` | Booked nights for a house (Airbnb + direct + manual blocks) |
 | `POST /api/quote` | Price for one house, or Hancock + Catherine together |
 | `POST /api/hold` | Holds the dates for 30 minutes and opens Stripe Checkout |
+| `POST /api/release` | Guest left Stripe without paying: closes the checkout and frees the dates |
 | `POST /api/stripe/webhook` | Confirms paid bookings, emails the owner and the guest |
 | `POST /api/inquiry` | Saves a website enquiry as a lead and emails the owner |
 | `GET /ical/<house>.ics?token=` | Our direct bookings, for Airbnb to import |

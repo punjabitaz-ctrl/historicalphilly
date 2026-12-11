@@ -5,7 +5,7 @@ import worker from "../src/index.js";
 import { addDays, todayPhiladelphia, weekday } from "../src/dates.js";
 import { makeDB } from "./d1.js";
 
-let env, sent, stripeCalls, airbnbIcal;
+let env, sent, stripeCalls, airbnbIcal, expireOk;
 const ORIGIN = "https://historicalphilly.com";
 // Next Friday at least 14 days out, so lead time and minimum stay rules are predictable.
 let fri = addDays(todayPhiladelphia(), 14); while (weekday(fri) !== 5) fri = addDays(fri, 1);
@@ -20,13 +20,14 @@ beforeEach(() => {
   db.exec(`INSERT INTO rates (house_id, weekday_cents, weekend_cents, cleaning_cents) VALUES ('rodman', 30000, 40000, 15000), ('hancock', 35000, 45000, 15000), ('catherine', 30000, 40000, 15000)`);
   db.exec(`UPDATE houses SET airbnb_ical_url = 'https://airbnb.example/' || id || '.ics', ical_export_token = 'tok-' || id`);
   db.exec(`UPDATE settings SET value = '1' WHERE key IN ('booking_enabled', 'taxes_confirmed')`);
-  sent = []; stripeCalls = []; airbnbIcal = {};
+  sent = []; stripeCalls = []; airbnbIcal = {}; expireOk = true;
   globalThis.fetch = async (url, init = {}) => {
     url = String(url);
     if (url.startsWith("https://airbnb.example/")) {
       const h = url.split("/").pop().replace(".ics", "");
       return new Response(airbnbIcal[h] || "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n");
     }
+    if (url.endsWith("/expire")) return expireOk ? Response.json({ status: "expired" }) : Response.json({ error: { message: "This Checkout Session is complete" } }, { status: 400 });
     if (url.startsWith("https://api.stripe.com/")) { stripeCalls.push(new URLSearchParams(String(init.body))); return Response.json({ id: "cs_test_" + stripeCalls.length, url: "https://checkout.stripe.com/c/pay/cs_test" }); }
     throw new Error("unexpected fetch " + url);
   };
@@ -145,4 +146,20 @@ test("config tells the booking page the rules, taxes and whether booking is open
   assert.equal(c.min_nights_weekend, 2);
   assert.deepEqual(c.taxes.map((t) => t.pct), [8.5, 6]);
   assert.match(c.cancellation_policy, /30 days/);
+});
+
+test("guest returns from Stripe without paying: dates are freed so they can try again", async () => {
+  const body = { house: "rodman", checkin: fri, checkout: sun, guests: 4, ...guest };
+  const h = await (await call("/api/hold", { method: "POST", body })).json();
+  assert.equal((await call("/api/hold", { method: "POST", body })).status, 409, "blocked by their own hold");
+  assert.equal((await call("/api/release", { method: "POST", body: { ref: "not-a-ref" } })).status, 400);
+  assert.equal((await call("/api/release", { method: "POST", body: { ref: h.ref } })).status, 200);
+  assert.equal(env.DB.raw.prepare("SELECT status FROM bookings WHERE group_id = ?").get(h.ref).status, "expired");
+  const again = await call("/api/hold", { method: "POST", body });
+  assert.equal(again.status, 200);
+  // If Stripe says the session was already paid, the hold is left for the webhook to confirm.
+  expireOk = false;
+  const h2 = await again.json();
+  assert.equal((await call("/api/release", { method: "POST", body: { ref: h2.ref } })).status, 409);
+  assert.equal(env.DB.raw.prepare("SELECT status FROM bookings WHERE group_id = ?").get(h2.ref).status, "hold");
 });
