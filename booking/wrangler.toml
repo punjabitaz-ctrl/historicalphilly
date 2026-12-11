@@ -1,0 +1,20 @@
+# Cloudflare Worker for direct bookings. Secrets are NOT stored here; set them with
+#   npx wrangler secret put STRIPE_SECRET_KEY   (and the others listed in README.md)
+name = "historicalphilly-booking"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+routes = [{ pattern = "api.historicalphilly.com", custom_domain = true }]
+
+[vars]
+SITE_URL = "https://historicalphilly.com"
+ALLOWED_ORIGINS = "https://historicalphilly.com,https://www.historicalphilly.com"
+MAIL_FROM = "Historical Philly <stay@historicalphilly.com>"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "historicalphilly"
+database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+
+[triggers]
+crons = ["*/15 * * * *"]   # refresh Airbnb calendars, release unpaid holds

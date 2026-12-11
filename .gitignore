@@ -4,3 +4,6 @@ Society Hill Rodman House/
 originals/
 Catharine house photos/
 private/
+node_modules/
+.wrangler/
+.dev.vars

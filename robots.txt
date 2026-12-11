@@ -7,6 +7,8 @@
 
 User-agent: *
 Allow: /
+# Booking service source code, not pages
+Disallow: /booking/
 
 User-agent: GPTBot
 Disallow: /
