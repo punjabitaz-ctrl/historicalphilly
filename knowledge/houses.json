@@ -30,7 +30,8 @@
         "Soaking tub in primary bath",
         "Washer and dryer",
         "Pack 'n play, high chair, air mattress and extra linens on request for a fee",
-        "Some city noise and sound between floors; earplugs and fans provided"
+        "Some city noise and sound between floors; earplugs and fans provided",
+        "About 25 to 30 minutes by car to Philadelphia International Airport, depending on traffic (owner's estimate)"
       ]
     },
     {
@@ -61,7 +62,8 @@
         "Washer and dryer",
         "High chair, child gate and pack 'n play available to rent",
         "Not childproofed",
-        "Exterior cameras always on; none inside"
+        "Exterior cameras always on; none inside",
+        "About 20 minutes or more by car to Philadelphia International Airport, depending on traffic (owner's estimate)"
       ]
     },
     {
@@ -91,14 +93,22 @@
         "Stackable washer and dryer in basement",
         "Basement dehumidifier makes steady white noise",
         "Residential street parking permit for a fee, not guaranteed; garages nearby",
-        "Exterior cameras always on; none inside"
+        "Exterior cameras always on; none inside",
+        "About 20 minutes or more by car to Philadelphia International Airport, depending on traffic (owner's estimate)"
       ]
     }
   ],
   "unconfirmed": [
     "Check-in and check-out times",
     "Parking options for Rodman House",
-    "Cancellation policy for direct bookings",
-    "Combined guest limit when Hancock and Catherine are booked together (website says 18, Airbnb listings say 16)"
-  ]
+    "Cancellation policy for direct bookings"
+  ],
+  "combined": {
+    "houses": [
+      "Hancock House",
+      "Catherine House"
+    ],
+    "sleeps": 18,
+    "note": "Next door to each other; confirmed by the owner. Depends on both being available."
+  }
 }
