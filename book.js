@@ -20,7 +20,7 @@
 
   var qs = new URLSearchParams(location.search);
   var st = { houses: ['rodman'], checkin: '', checkout: '', guests: 4, month: FIRST };
-  var cfg = null, apiUp = false, mode = 'enquiry', blocked = {}, lastQuote = null, quoteSeq = 0;
+  var cfg = null, apiUp = false, mode = 'enquiry', blocked = {}, connected = {}, lastQuote = null, quoteSeq = 0;
   try { var saved = JSON.parse(sessionStorage.getItem('hp_sel') || 'null'); if (saved) st = Object.assign(st, saved); } catch (e) {}
   if (qs.get('house')) st.houses = qs.get('house').split(',');
   if (isDate(qs.get('checkin'))) st.checkin = qs.get('checkin');
@@ -62,14 +62,19 @@
     return Promise.all(st.houses.map(function (h) {
       return call('/api/availability?house=' + h + '&from=' + from + '&to=' + to).then(function (d) {
         blocked[h] = blocked[h] || {};
+        connected[h] = !!(d.ok && d.airbnb_connected);
         if (d.ok) d.blocked.forEach(function (n) { blocked[h][n] = 1; });
       });
-    })).catch(function () {});
+    })).catch(function () { connected = {}; });
   }
+  // Without real availability every date would look open, so the calendar stays hidden until
+  // the booking service has read the Airbnb calendar of every house chosen.
+  function calendarReady() { return apiUp && st.houses.every(function (h) { return connected[h]; }); }
   function freeRange(a, b, u) { for (var d = a; d < b; d = add(d, 1)) if (u[d]) return false; return true; }
 
   function render() {
     var cal = $('cal'), u = union();
+    $('calbox').hidden = !calendarReady();
     cal.innerHTML = '';
     $('prev').disabled = st.month <= FIRST;
     for (var m = 0; m < 2; m++) {
@@ -193,18 +198,15 @@
 
   // ----- start -----
   syncInputs(); render(); setMode(); quote();
-  $('calnote').textContent = 'Loading availability…';
   if (!API || !window.fetch || !window.AbortController) return;
   call('/api/config', null, 6000).then(function (c) {
     if (!c.ok) throw new Error('config');
-    cfg = c; apiUp = true; $('calnote').textContent = '';
+    cfg = c; apiUp = true;
     $('rules').textContent = 'Minimum stay: ' + c.min_nights_weekend + ' nights when you arrive on a Friday or Saturday, ' + c.min_nights_weekday + ' nights otherwise. For stays of ' + (c.max_nights_online + 1) + ' nights or more, send us an enquiry.';
     $('policy').textContent = c.cancellation_policy || '';
     return load();
   }).then(changed).catch(function () {
     apiUp = false;
-    $('calnote').textContent = 'Live availability is not showing right now. Send us your dates below.';
-    $('cal').hidden = true; $('prev').hidden = true; $('next').hidden = true; document.querySelector('.legend').hidden = true;
     changed();
   });
 })();

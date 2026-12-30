@@ -68,8 +68,8 @@
       ]
     },
     {
-      "name": "Catherine House",
-      "page": "https://historicalphilly.com/catherine-house.html",
+      "name": "Catharine House",
+      "page": "https://historicalphilly.com/catharine-house.html",
       "airbnb": "https://www.airbnb.com/h/historicqueenvillage",
       "neighborhood": "Queen Village",
       "sleeps": 8,
@@ -107,7 +107,7 @@
   "combined": {
     "houses": [
       "Hancock House",
-      "Catherine House"
+      "Catharine House"
     ],
     "sleeps": 16,
     "note": "Next door to each other; confirmed by the owner. Depends on both being available."

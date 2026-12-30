@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS sync_status (
 
 CREATE TABLE IF NOT EXISTS bookings (
   id TEXT PRIMARY KEY,
-  group_id TEXT NOT NULL,              -- shared by both rows when Hancock + Catherine are booked together
+  group_id TEXT NOT NULL,              -- shared by both rows when Hancock + Catharine are booked together
   house_id TEXT NOT NULL REFERENCES houses(id),
   checkin TEXT NOT NULL,
   checkout TEXT NOT NULL,

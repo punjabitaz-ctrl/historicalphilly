@@ -52,7 +52,7 @@ test("quote: pair booking, CORS, savings", async () => {
   assert.equal(q.total_cents, withTax((45000 * 2 + 15000) * 0.9) + withTax((40000 * 2 + 15000) * 0.9));
   assert.equal(q.items.find((i) => i.house === "catherine").total_cents, 97898); // $855.00 + $72.68 + $51.30
   const bad = await (await call("/api/quote", { method: "POST", body: { houses: ["rodman", "catherine"], checkin: fri, checkout: sun, guests: 4 } })).json();
-  assert.match(bad.errors[0], /Only Hancock House and Catherine House/);
+  assert.match(bad.errors[0], /Only Hancock House and Catharine House/);
   const tooMany = await (await call("/api/quote", { method: "POST", body: { houses: ["hancock", "catherine"], checkin: fri, checkout: sun, guests: 17 } })).json();
   assert.match(tooMany.errors[0], /up to 16/);
 });
@@ -127,7 +127,7 @@ test("an Airbnb reservation that lands on a paid direct booking raises an alarm"
   const waits = [];
   await worker.scheduled({}, env, { waitUntil: (p) => waits.push(p) });
   await Promise.all(waits);
-  assert.match(sent[0].subject, /URGENT: possible double booking at Catherine House/);
+  assert.match(sent[0].subject, /URGENT: possible double booking at Catharine House/);
 });
 
 test("a failed email is logged and never breaks the booking", async () => {

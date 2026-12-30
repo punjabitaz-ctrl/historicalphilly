@@ -135,6 +135,9 @@ form.sign input,form.sign textarea{font:inherit;font-weight:300;background:trans
 form.sign input::placeholder,form.sign textarea::placeholder{color:rgba(255,255,255,.55)}
 form.sign input:focus,form.sign textarea:focus{border-color:var(--brass)}
 form.sign .btn{justify-self:start;margin-top:8px}
+form.sign .chk{display:flex;align-items:flex-start;gap:12px;font-size:.92rem;line-height:1.6;color:rgba(255,255,255,.85);cursor:pointer}
+form.sign .chk input{width:18px;height:18px;flex:none;margin:4px 0 0;padding:0;accent-color:var(--brass)}
+form.sign .chk input:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
 
 /* ===== footer ===== */
 footer{background:var(--ink);color:#a89f91;text-align:center;padding:0 0 40px;font-size:.9rem}

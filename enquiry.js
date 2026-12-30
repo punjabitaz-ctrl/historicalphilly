@@ -6,7 +6,8 @@
   if (!meta || !window.fetch || !window.AbortController) return;
   var API = meta.content.replace(/\/$/, '');
   var page = location.pathname.split('/').pop() || 'index.html';
-  var house = (page.match(/^(rodman|hancock|catherine)-house\.html$/) || [])[1];
+  var house = (page.match(/^(rodman|hancock|catharine)-house\.html$/) || [])[1];
+  if (house === 'catharine') house = 'catherine'; // the booking service's id for this house
 
   document.querySelectorAll('form.sign[action*="formsubmit.co"]').forEach(function (form) {
     form.addEventListener('submit', function (e) {
@@ -16,7 +17,7 @@
       var trip = el('trip') && el('trip').value ? 'Trip: ' + el('trip').value + '\n' : '';
       var body = {
         name: el('name').value, email: el('email').value, message: trip + (el('message') ? el('message').value : ''),
-        page: page, house: house, _honey: el('_honey') ? el('_honey').value : '', consent_marketing: true
+        page: page, house: house, _honey: el('_honey') ? el('_honey').value : '', consent_marketing: !!(el('consent_marketing') && el('consent_marketing').checked)
       };
       var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 8000);
       if (btn) btn.disabled = true;

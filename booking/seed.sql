@@ -3,7 +3,7 @@
 INSERT OR IGNORE INTO houses (id, name, max_guests) VALUES
   ('rodman', 'Rodman House', 8),
   ('hancock', 'Hancock House', 10),
-  ('catherine', 'Catherine House', 8);
+  ('catherine', 'Catharine House', 8);
 
 INSERT OR IGNORE INTO settings (key, value) VALUES
   ('booking_enabled', '0'),            -- stays 0 until rates, taxes, terms and Stripe are confirmed

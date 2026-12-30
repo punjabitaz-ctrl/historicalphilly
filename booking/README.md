@@ -8,7 +8,7 @@ The website stays on GitHub Pages; this service answers at `api.historicalphilly
 | Endpoint | Purpose |
 |---|---|
 | `GET /api/availability?house=&from=&to=` | Booked nights for a house (Airbnb + direct + manual blocks) |
-| `POST /api/quote` | Price for one house, or Hancock + Catherine together |
+| `POST /api/quote` | Price for one house, or Hancock + Catharine together |
 | `POST /api/hold` | Holds the dates for 30 minutes and opens Stripe Checkout |
 | `POST /api/release` | Guest left Stripe without paying: closes the checkout and frees the dates |
 | `POST /api/stripe/webhook` | Confirms paid bookings, emails the owner and the guest |
@@ -25,7 +25,7 @@ The website stays on GitHub Pages; this service answers at `api.historicalphilly
 - Direct price = Airbnb price (nightly prices + cleaning fee + any Airbnb guest fee) minus 10% (placeholder until confirmed with the owner).
 - Taxes on stays under 30 nights: Philadelphia Hotel Tax 8.5% and Pennsylvania Hotel Occupancy Tax 6%, on the direct price.
 - Guests pay in full at booking. Cancellation policy text lives in `settings.cancellation_policy`.
-- Hancock House and Catherine House can be booked together (up to 16 guests); no other pairs.
+- Hancock House and Catharine House can be booked together (up to 16 guests); no other pairs.
 - Airbnb's calendar is re-read at the moment a guest starts checkout, and again every 15 minutes.
 - Booking stays switched off until `booking_enabled` and `taxes_confirmed` are both set to `1`.
 - No guest names, emails or door codes ever go into the calendar feed or this repository.

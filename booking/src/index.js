@@ -100,12 +100,12 @@ async function quote(env, body, s) {
   const guests = Number(body.guests);
   if (!houses.length || houses.some((h) => !HOUSES.includes(h))) return { ok: false, errors: ["Choose a house."] };
   if (houses.length > 1 && !PAIRS_ALLOWED.some((p) => p.length === houses.length && p.every((h) => houses.includes(h))))
-    return { ok: false, errors: ["Only Hancock House and Catherine House can be booked together."] };
+    return { ok: false, errors: ["Only Hancock House and Catharine House can be booked together."] };
   const rows = await env.DB.prepare(`SELECT h.id, h.name, h.max_guests, r.weekday_cents, r.weekend_cents, r.cleaning_cents FROM houses h LEFT JOIN rates r ON r.house_id = h.id WHERE h.active = 1 AND h.id IN (${houses.map(() => "?").join(",")})`).bind(...houses).all();
   const hs = rows.results.sort((a, b) => houses.indexOf(a.id) - houses.indexOf(b.id));
   if (hs.length !== houses.length) return { ok: false, errors: ["That house is not available to book online."] };
   if (hs.some((h) => h.weekday_cents == null)) return { ok: false, errors: ["Online prices are not set up yet. Please send us an enquiry."] };
-  // Hancock + Catherine together take up to 16 guests (owner's limit), not the sum of the two houses.
+  // Hancock + Catharine together take up to 16 guests (owner's limit), not the sum of the two houses.
   const maxGuests = hs.length > 1 ? Math.min(PAIR_MAX_GUESTS, hs.reduce((a, h) => a + h.max_guests, 0)) : hs[0].max_guests;
   const errors = validateStay({ checkin, checkout, guests, maxGuests, today: todayPhiladelphia() }, s);
   if (errors.length) return { ok: false, errors };
@@ -311,7 +311,8 @@ export default {
       if (p === "/api/availability" && req.method === "GET") {
         const house = url.searchParams.get("house"), from = url.searchParams.get("from"), to = url.searchParams.get("to");
         if (!HOUSES.includes(house) || !isDate(from) || !isDate(to) || to <= from || daysBetween(from, to) > 400) return json({ ok: false, errors: ["Bad request"] }, 400, c);
-        return json({ ok: true, house, from, to, blocked: [...(await blockedNights(env, house, from, to))].sort(), booking_enabled: s.booking_enabled === "1" }, 200, { ...c, "Cache-Control": "max-age=60" });
+        const sync = await env.DB.prepare("SELECT last_ok FROM sync_status WHERE house_id = ? AND source = 'airbnb'").bind(house).first();
+        return json({ ok: true, house, from, to, airbnb_connected: !!sync?.last_ok, blocked: [...(await blockedNights(env, house, from, to))].sort(), booking_enabled: s.booking_enabled === "1" }, 200, { ...c, "Cache-Control": "max-age=60" });
       }
       if (req.method === "POST") {
         const body = await req.json().catch(() => ({}));
